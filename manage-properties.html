@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Properties | BizPilot AI</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #172554;
+    padding: 30px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    font-size: 28px;
+}
+
+.back-btn, .add-btn {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+    margin-bottom: 25px;
+}
+
+.card h2 {
+    margin-bottom: 20px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+    background: white;
+    color: #172554;
+}
+
+.form-buttons {
+    margin-top: 18px;
+    display: flex;
+    gap: 10px;
+}
+
+.add-btn {
+    background: #2563eb;
+}
+
+.cancel-btn {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 7px;
+    background: #64748b;
+    color: white;
+    cursor: pointer;
+}
+
+.search {
+    margin-bottom: 18px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background: #eff6ff;
+}
+
+.edit-btn, .delete-btn {
+    padding: 7px 11px;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    margin: 2px;
+}
+
+.edit-btn {
+    background: #0d9488;
+}
+
+.delete-btn {
+    background: #dc2626;
+}
+
+.empty {
+    text-align: center;
+    color: #64748b;
+    padding: 20px;
+}
+
+.message {
+    margin-top: 12px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 15px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Manage Properties</h1>
+        <a href="dashboard.html" class="back-btn">← Dashboard</a>
+    </div>
+
+    <div class="card">
+        <h2 id="formTitle">Add New Property</h2>
+
+        <form id="propertyForm">
+
+            <div class="form-grid">
+
+                <input type="text" id="propertyName"
+                    placeholder="Property Name" required>
+
+                <select id="propertyType" name="propertyType" required>
+                    <option value="">Select Property Type</option>
+                    <option value="House">House</option>
+                    <option value="Apartment">Apartment</option>
+                    <option value="Shop">Shop</option>
+                    <option value="Office">Office</option>
+                    <option value="Plot">Plot</option>
+                    <option value="Commercial Property">Commercial Property</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <input type="text" id="propertyAddress"
+                    placeholder="Property Address" required>
+
+                <input type="number" id="propertyPrice"
+                    placeholder="Property Price" min="0" required>
+
+                <select id="propertyStatus" required>
+                    <option value="">Select Status</option>
+                    <option value="Available">Available</option>
+                    <option value="Occupied">Occupied</option>
+                    <option value="Sold">Sold</option>
+                </select>
+
+            </div>
+
+            <div class="form-buttons">
+
+                <button type="submit" class="add-btn" id="submitBtn">
+                    Add Property
+                </button>
+
+                <button type="button" class="cancel-btn"
+                    id="cancelBtn" style="display:none;">
+                    Cancel
+                </button>
+
+            </div>
+        </form>
+
+        <p class="message" id="formMessage"></p>
+    </div>
+
+    <div class="card">
+
+        <h2>Property List</h2>
+
+        <input type="text" id="searchInput"
+            class="search" placeholder="Search properties...">
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Address</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="propertyList"></tbody>
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+const API_URL = "/api/properties";
+
+const propertyForm = document.getElementById("propertyForm");
+const propertyList = document.getElementById("propertyList");
+const searchInput = document.getElementById("searchInput");
+const submitBtn = document.getElementById("submitBtn");
+const cancelBtn = document.getElementById("cancelBtn");
+const formTitle = document.getElementById("formTitle");
+const formMessage = document.getElementById("formMessage");
+
+let properties = [];
+let editId = null;
+
+async function loadProperties() {
+    try {
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error("Unable to load properties");
+        }
+
+        properties = await response.json();
+
+        if (!Array.isArray(properties)) {
+            properties = [];
+        }
+
+        displayProperties(searchInput.value);
+
+    } catch (error) {
+        console.error(error);
+
+        propertyList.innerHTML =
+            '<tr><td colspan="6" class="empty">Backend connection failed. Please check server.js.</td></tr>';
+    }
+}
+
+function displayProperties(search = "") {
+    propertyList.innerHTML = "";
+
+    const filtered = properties.filter(property => {
+        const name = String(property.name || "").toLowerCase();
+        const type = String(property.type || "").toLowerCase();
+        const address = String(property.address || "").toLowerCase();
+        const term = search.toLowerCase();
+
+        return name.includes(term) ||
+               type.includes(term) ||
+               address.includes(term);
+    });
+
+    if (filtered.length === 0) {
+        propertyList.innerHTML =
+            '<tr><td colspan="6" class="empty">No properties found</td></tr>';
+        return;
+    }
+
+    filtered.forEach(property => {
+        const row = document.createElement("tr");
+
+        const values = [
+            property.name || "-",
+            property.type || "-",
+            property.address || "-",
+            "Rs. " + Number(property.price || 0).toLocaleString(),
+            property.status || "-"
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const actions = document.createElement("td");
+
+        const editButton = document.createElement("button");
+        editButton.textContent = "Edit";
+        editButton.className = "edit-btn";
+        editButton.addEventListener("click", () => {
+            editProperty(property.id);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "delete-btn";
+        deleteButton.addEventListener("click", () => {
+            deleteProperty(property.id);
+        });
+
+        actions.appendChild(editButton);
+        actions.appendChild(deleteButton);
+
+        row.appendChild(actions);
+        propertyList.appendChild(row);
+    });
+}
+
+propertyForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const property = {
+        name: document.getElementById("propertyName").value.trim(),
+        type: document.getElementById("propertyType").value,
+        address: document.getElementById("propertyAddress").value.trim(),
+        price: Number(document.getElementById("propertyPrice").value),
+        status: document.getElementById("propertyStatus").value
+    };
+
+    if (!property.name || !property.type ||
+        !property.address || property.price < 0 ||
+        !Number.isFinite(property.price)) {
+        alert("Please enter valid property details.");
+        return;
+    }
+
+    try {
+        const url = editId !== null
+            ? API_URL + "/" + encodeURIComponent(editId)
+            : API_URL;
+
+        const method = editId !== null ? "PUT" : "POST";
+
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(property)
+        });
+
+        if (!response.ok) {
+            throw new Error("Property could not be saved");
+        }
+
+        propertyForm.reset();
+        resetForm();
+
+        formMessage.textContent = "Property saved successfully.";
+
+        await loadProperties();
+
+    } catch (error) {
+        console.error(error);
+        formMessage.textContent =
+            "Could not save property. Check backend connection.";
+    }
+});
+
+function editProperty(id) {
+    const property = properties.find(item =>
+        String(item.id) === String(id)
+    );
+
+    if (!property) return;
+
+    editId = property.id;
+
+    document.getElementById("propertyName").value = property.name || "";
+    document.getElementById("propertyType").value = property.type || "";
+    document.getElementById("propertyAddress").value = property.address || "";
+    document.getElementById("propertyPrice").value = property.price || 0;
+    document.getElementById("propertyStatus").value = property.status || "";
+
+    formTitle.textContent = "Edit Property";
+    submitBtn.textContent = "Update Property";
+    cancelBtn.style.display = "inline-block";
+
+    formMessage.textContent = "";
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+async function deleteProperty(id) {
+    if (!confirm("Are you sure you want to delete this property?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            API_URL + "/" + encodeURIComponent(id),
+            { method: "DELETE" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Delete failed");
+        }
+
+        await loadProperties();
+
+        formMessage.textContent = "Property deleted successfully.";
+
+    } catch (error) {
+        console.error(error);
+        alert("Could not delete property. Check backend connection.");
+    }
+}
+
+function resetForm() {
+    editId = null;
+    formTitle.textContent = "Add New Property";
+    submitBtn.textContent = "Add Property";
+    cancelBtn.style.display = "none";
+}
+
+cancelBtn.addEventListener("click", function() {
+    propertyForm.reset();
+    resetForm();
+    formMessage.textContent = "";
+});
+
+searchInput.addEventListener("input", function() {
+    displayProperties(this.value);
+});
+
+loadProperties();
+</script>
+
+</body>
+</html>

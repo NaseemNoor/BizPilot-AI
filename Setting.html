@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - BizPilot AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            padding: 30px;
+            color: #172554;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        h1 {
+            color: #2563eb;
+        }
+
+        .setting {
+            background: #f4f6f9;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            margin-top: 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        #saveMessage {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Settings</h1>
+    <p>Manage your business application settings.</p>
+
+    <div class="setting">
+        <h3>Business Information</h3>
+
+        <input type="text" id="businessName"
+            placeholder="Business Name">
+
+        <input type="email" id="businessEmail"
+            placeholder="Business Email">
+    </div>
+
+    <div class="setting">
+        <h3>Account Settings</h3>
+
+        <input type="text" id="userName"
+            placeholder="User Name">
+    </div>
+
+    <div class="setting">
+        <h3>Notification Settings</h3>
+
+        <select id="notifications">
+            <option value="enabled">Enable Notifications</option>
+            <option value="disabled">Disable Notifications</option>
+        </select>
+    </div>
+
+    <button type="button" id="saveButton"
+        onclick="saveSettings()">
+        Save Settings
+    </button>
+
+    <p id="saveMessage"></p>
+
+    <a href="dashboard.html" class="back">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+<script>
+
+const message = document.getElementById("saveMessage");
+const saveButton = document.getElementById("saveButton");
+
+// LOAD SETTINGS FROM BACKEND
+async function loadSettings() {
+    try {
+        const response = await fetch("/api/settings");
+
+        if (!response.ok) {
+            throw new Error("Could not load settings");
+        }
+
+        const saved = await response.json();
+
+        const user = JSON.parse(
+            localStorage.getItem("bizpilotUser") || "null"
+        );
+
+        document.getElementById("businessName").value =
+            saved.businessName || "";
+
+        document.getElementById("businessEmail").value =
+            saved.businessEmail || "";
+
+        document.getElementById("userName").value =
+            saved.userName || (user && user.name) || "";
+
+        document.getElementById("notifications").value =
+            saved.notifications || "enabled";
+
+    } catch (error) {
+        console.error(error);
+        message.textContent =
+            "Backend connection failed. Please restart the server.";
+        message.style.color = "red";
+    }
+}
+
+// SAVE SETTINGS TO BACKEND
+async function saveSettings() {
+
+    const settings = {
+        businessName: document.getElementById("businessName").value.trim(),
+        businessEmail: document.getElementById("businessEmail").value.trim(),
+        userName: document.getElementById("userName").value.trim(),
+        notifications: document.getElementById("notifications").value
+    };
+
+    if (!settings.businessName ||
+        !settings.businessEmail ||
+        !settings.userName) {
+
+        message.textContent = "Please fill in all information.";
+        message.style.color = "red";
+        return;
+    }
+
+    saveButton.disabled = true;
+    message.textContent = "Saving settings...";
+    message.style.color = "#2563eb";
+
+    try {
+        const response = await fetch("/api/settings", {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(settings)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Save failed");
+        }
+
+        message.textContent = result.message;
+        message.style.color = "green";
+
+    } catch (error) {
+        console.error(error);
+        message.textContent =
+            "Settings could not be saved. Please check the backend.";
+        message.style.color = "red";
+
+    } finally {
+        saveButton.disabled = false;
+    }
+}
+
+window.onload = loadSettings;
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BizPilot AI | Orders</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #172554;
+}
+
+header {
+    background: #101d36;
+    color: white;
+    padding: 22px 6%;
+}
+
+header span { color: #60a5fa; }
+
+header p {
+    color: #cbd5e1;
+    margin-top: 8px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+button {
+    border: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.add-btn, .save-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.box, .card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 15px #00000008;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.card p {
+    color: #64748b;
+    margin-bottom: 10px;
+}
+
+.card h2 { color: #2563eb; }
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+}
+
+.cancel-btn { background: #e2e8f0; }
+
+.search { margin-top: 18px; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+th {
+    background: #eff6ff;
+    color: #1e40af;
+}
+
+.table-wrap { overflow-x: auto; }
+
+.edit-btn {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.delete-btn {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.hidden { display: none; }
+
+.back {
+    display: inline-block;
+    margin-top: 12px;
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+@media(max-width:600px) {
+    .grid, .stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>✦ BizPilot <span>AI</span></h1>
+    <p>Smart Business Management System</p>
+</header>
+
+<div class="container">
+
+    <div class="top">
+        <h2>Orders Management</h2>
+        <button class="add-btn" onclick="showForm()">+ Add New Order</button>
+    </div>
+
+    <div class="stats">
+        <div class="card">
+            <p>Total Orders</p>
+            <h2 id="totalOrders">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Pending Orders</p>
+            <h2 id="pendingOrders">0</h2>
+        </div>
+    </div>
+
+    <div class="box hidden" id="formBox">
+        <h3 id="formTitle">Add New Order</h3>
+
+        <form id="orderForm">
+            <div class="grid">
+
+                <div>
+                    <label>Customer Name</label>
+                    <input id="customer" type="text"
+                    placeholder="Enter customer name" required>
+                </div>
+
+                <div>
+                    <label>Product Name</label>
+                    <input id="product" type="text"
+                    placeholder="Enter product name" required>
+                </div>
+
+                <div>
+                    <label>Quantity</label>
+                    <input id="quantity" type="number"
+                    min="1" step="1" required>
+                </div>
+
+                <div>
+                    <label>Total Price (Rs.)</label>
+                    <input id="price" type="number"
+                    min="0.01" step="0.01" required>
+                </div>
+
+                <div>
+                    <label>Order Status</label>
+                    <select id="status">
+                        <option value="Pending">Pending</option>
+                        <option value="Processing">Processing</option>
+                        <option value="Delivered">Delivered</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <button class="save-btn" type="submit">Save Order</button>
+                <button class="cancel-btn" type="button"
+                onclick="hideForm()">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="box">
+        <h3>Orders Records</h3>
+
+        <input class="search" id="search"
+        placeholder="Search orders..." oninput="displayOrders()">
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="orderList"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <a class="back" href="dashboard.html">← Back to Dashboard</a>
+
+</div>
+
+<script>
+const API_URL = "/api/orders";
+
+let orders = [];
+let editId = null;
+
+async function loadOrders() {
+    try {
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error("Orders load failed");
+        }
+
+        orders = await response.json();
+        displayOrders();
+
+    } catch (error) {
+        alert("Orders load nahi ho rahe. Server check karo.");
+        console.error(error);
+    }
+}
+
+function showForm() {
+    document.getElementById("formBox")
+        .classList.remove("hidden");
+}
+
+function hideForm() {
+    document.getElementById("formBox")
+        .classList.add("hidden");
+
+    document.getElementById("orderForm").reset();
+
+    editId = null;
+
+    document.getElementById("formTitle").textContent =
+        "Add New Order";
+}
+
+document.getElementById("orderForm")
+.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const order = {
+        customer: document.getElementById("customer").value.trim(),
+        product: document.getElementById("product").value.trim(),
+        quantity: Number(document.getElementById("quantity").value),
+        price: Number(document.getElementById("price").value),
+        status: document.getElementById("status").value,
+        date: new Date().toISOString().slice(0, 10)
+    };
+
+    if (!order.customer || !order.product ||
+        !Number.isInteger(order.quantity) ||
+        order.quantity < 1 ||
+        !Number.isFinite(order.price) ||
+        order.price <= 0) {
+        alert("Please enter valid order details.");
+        return;
+    }
+
+    try {
+        let response;
+
+        if (editId === null) {
+            response = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(order)
+            });
+        } else {
+            response = await fetch(`${API_URL}/${editId}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(order)
+            });
+        }
+
+        if (!response.ok) {
+            throw new Error("Order save failed");
+        }
+
+        alert(editId === null
+            ? "Order added successfully!"
+            : "Order updated successfully!");
+
+        hideForm();
+        await loadOrders();
+
+    } catch (error) {
+        alert("Error saving order. Please check server.");
+        console.error(error);
+    }
+});
+
+function displayOrders() {
+    const list = document.getElementById("orderList");
+    const search = document.getElementById("search")
+        .value.toLowerCase();
+
+    list.innerHTML = "";
+
+    const filtered = orders.filter(order =>
+        (order.customer || "").toLowerCase().includes(search) ||
+        (order.product || "").toLowerCase().includes(search) ||
+        (order.status || "").toLowerCase().includes(search)
+    );
+
+    if (filtered.length === 0) {
+        list.innerHTML =
+            '<tr><td colspan="6">No orders found.</td></tr>';
+    }
+
+    filtered.forEach(order => {
+        const row = document.createElement("tr");
+
+        [
+            order.customer || order.name || "",
+            order.product || "",
+            order.quantity ?? "",
+            "Rs. " + Number(order.price ?? order.amount ?? 0).toFixed(2),
+            order.status || "Pending"
+        ].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const actions = document.createElement("td");
+
+        const edit = document.createElement("button");
+        edit.textContent = "Edit";
+        edit.className = "edit-btn";
+        edit.onclick = () => editOrder(order.id);
+
+        const del = document.createElement("button");
+        del.textContent = "Delete";
+        del.className = "delete-btn";
+        del.onclick = () => deleteOrder(order.id);
+
+        actions.append(edit, del);
+        row.appendChild(actions);
+        list.appendChild(row);
+    });
+
+    updateStats();
+}
+
+function updateStats() {
+    document.getElementById("totalOrders").textContent =
+        orders.length;
+
+    document.getElementById("pendingOrders").textContent =
+        orders.filter(order =>
+            (order.status || "Pending") === "Pending"
+        ).length;
+}
+
+function editOrder(id) {
+    const order = orders.find(item => item.id === id);
+    if (!order) return;
+
+    document.getElementById("customer").value =
+        order.customer || order.name || "";
+
+    document.getElementById("product").value =
+        order.product || "";
+
+    document.getElementById("quantity").value =
+        order.quantity || 1;
+
+    document.getElementById("price").value =
+        order.price ?? order.amount ?? "";
+
+    document.getElementById("status").value =
+        order.status || "Pending";
+
+    editId = id;
+
+    document.getElementById("formTitle").textContent =
+        "Edit Order";
+
+    showForm();
+}
+
+async function deleteOrder(id) {
+    if (!confirm("Are you sure you want to delete this order?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_URL}/${id}`, {
+            method: "DELETE"
+        });
+
+        if (!response.ok) {
+            throw new Error("Delete failed");
+        }
+
+        alert("Order deleted successfully!");
+        await loadOrders();
+
+    } catch (error) {
+        alert("Error deleting order.");
+        console.error(error);
+    }
+}
+
+loadOrders();
+</script>
+
+</body>
+</html>

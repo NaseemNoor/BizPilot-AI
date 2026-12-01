@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BizPilot AI - Sales Test</title>
+</head>
+<body>
+
+    <h1>Sales API Test</h1>
+
+    <input type="text" id="saleName" placeholder="Product Name">
+    <input type="number" id="salePrice" placeholder="Sale Price">
+    <input type="number" id="saleQuantity" placeholder="Quantity">
+
+    <button onclick="saveSale()">Save Sale</button>
+
+    <h3>Saved Sales:</h3>
+    <div id="result"></div>
+
+    <script>
+        async function saveSale() {
+            const name = document.getElementById("saleName").value;
+            const price = Number(document.getElementById("salePrice").value);
+            const quantity = Number(document.getElementById("saleQuantity").value);
+
+            if (!name || price <= 0 || quantity <= 0) {
+                alert("Please enter valid sale details");
+                return;
+            }
+
+            const response = await fetch("/api/sales", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ name, price, quantity })
+            });
+
+            if (response.ok) {
+                alert("Sale saved successfully!");
+                loadSales();
+            } else {
+                alert("Could not save sale.");
+            }
+        }
+
+        async function loadSales() {
+            const response = await fetch("/api/sales");
+            const sales = await response.json();
+
+            document.getElementById("result").innerHTML =
+                sales.map(sale =>
+                    `<p>${sale.name} - ${sale.price} × ${sale.quantity}</p>`
+                ).join("");
+        }
+
+        loadSales();
+    </script>
+
+</body>
+</html>

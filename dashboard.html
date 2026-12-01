@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BizPilot AI | Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    display: flex;
+    min-height: 100vh;
+    background: #f1f5f9;
+    color: #172554;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 250px;
+    min-height: 100vh;
+    background: #101d36;
+    padding: 28px 18px;
+    color: white;
+    flex-shrink: 0;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: white;
+    margin-bottom: 10px;
+}
+
+.logo span {
+    color: #60a5fa;
+}
+
+.sidebar .tagline {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 35px;
+}
+
+.sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 14px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    transition: 0.3s;
+    font-size: 14px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #2563eb;
+    color: white;
+}
+
+/* MAIN */
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.topbar h1 {
+    font-size: 28px;
+}
+
+.topbar p {
+    color: #64748b;
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+/* PROFILE DROPDOWN */
+.profile {
+    position: relative;
+    background: white;
+    padding: 10px 15px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.profile-btn {
+    border: none;
+    background: none;
+    color: #172554;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.profile-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 55px;
+    width: 230px;
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px #00000020;
+    z-index: 10;
+}
+
+.profile-menu.show {
+    display: block;
+}
+
+.profile-menu p {
+    margin-bottom: 12px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.profile-menu a,
+.profile-menu button {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    text-align: left;
+    border: none;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #2563eb;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+/* STATISTICS CARDS */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: white;
+    padding: 23px;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px #00000008;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+}
+
+.card-icon {
+    font-size: 25px;
+    margin-bottom: 15px;
+}
+
+.card p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.card h2 {
+    font-size: 26px;
+    overflow-wrap: anywhere;
+}
+
+.change {
+    color: #16a34a;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+/* ANALYTICS */
+.section-title {
+    margin: 30px 0 18px;
+    font-size: 21px;
+}
+
+.content {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 22px;
+}
+
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px #00000008;
+    min-width: 0;
+}
+
+.panel h3 {
+    margin-bottom: 25px;
+    font-size: 18px;
+}
+
+/* SALES CHART */
+.chart {
+    height: 220px;
+    display: flex;
+    align-items: end;
+    justify-content: space-around;
+    gap: 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.bar {
+    flex: 1;
+    max-width: 45px;
+    min-height: 3px;
+    background: #2563eb;
+    border-radius: 7px 7px 0 0;
+    transition: 0.3s;
+}
+
+.bar:hover {
+    background: #60a5fa;
+}
+
+.bar:nth-child(even) {
+    background: #93c5fd;
+}
+
+.months {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 12px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* RECENT ORDERS */
+.orders p {
+    padding: 15px 0;
+    border-bottom: 1px solid #e2e8f0;
+    color: #475569;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.status {
+    color: #16a34a;
+    font-weight: bold;
+}
+
+/* QUICK ACTIONS */
+.quick-actions {
+    margin-top: 25px;
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px #00000008;
+}
+
+.quick-actions h3 {
+    margin-bottom: 18px;
+}
+
+.action-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.action-links a {
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 12px 17px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.action-links a:hover {
+    background: #2563eb;
+    color: white;
+}
+
+.empty-message {
+    color: #94a3b8 !important;
+    font-size: 13px !important;
+}
+
+/* FOOTER */
+footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 30px;
+}
+
+/* RESPONSIVE */
+@media(max-width: 1050px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .content {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 650px) {
+    body {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+        padding: 20px;
+    }
+
+    .sidebar .tagline {
+        margin-bottom: 15px;
+    }
+
+    .sidebar a {
+        display: inline-block;
+        padding: 10px;
+        margin: 3px;
+    }
+
+    .main {
+        padding: 18px;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+    }
+
+    .topbar h1 {
+        font-size: 23px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+
+    .chart {
+        height: 180px;
+    }
+}
+</style>
+</head>
+
+<body>
+ <script>
+const loggedInUser = localStorage.getItem("bizpilotUser");
+
+if (!loggedInUser) {
+    window.location.replace("login.html");
+}
+</script>   
+
+<aside class="sidebar">
+
+    <div class="logo">✦ BizPilot <span>AI</span></div>
+    <p class="tagline">Smart Business Management</p>
+
+    <a href="index.html">← Back to Home</a>
+    <a href="dashboard.html" class="active">▦ Dashboard</a>
+    <a href="products.html">📦 Products</a>
+    <a href="sales.html">💰 Sales</a>
+    <a href="orders.html">🛒 Orders</a>
+    <a href="customers.html">👥 Customers</a>
+    <a href="reports.html">📊 Reports</a>
+    <a href="manage-properties.html">⚙ Manage Properties</a>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+
+        <div>
+            <h1 id="welcomeHeading">Business Dashboard</h1>
+            <p>Welcome back! Here's your business overview.</p>
+        </div>
+
+        <div class="profile">
+
+            <button class="profile-btn" onclick="toggleProfile()">
+                👤 <span id="buttonName">User</span> ▼
+            </button>
+
+            <div class="profile-menu" id="profileMenu">
+
+                <p><strong id="profileName">User</strong></p>
+                <p id="adminEmail">Email not available</p>
+                <p id="profileBusiness"></p>
+
+                <a href="setting.html">⚙ Settings</a>
+                <button onclick="logout()">Logout</button>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- STATISTICS -->
+    <section class="cards">
+
+        <div class="card">
+            <div class="card-icon">💰</div>
+            <p>Total Revenue</p>
+            <h2 id="totalRevenue">0</h2>
+            <div class="change">Calculated from saved sales</div>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📈</div>
+            <p>Total Sales</p>
+            <h2 id="totalSales">0</h2>
+            <div class="change">Saved sales records</div>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📦</div>
+            <p>Total Products</p>
+            <h2 id="totalProducts">0</h2>
+            <div class="change">Saved products</div>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">👥</div>
+            <p>Total Customers</p>
+            <h2 id="totalCustomers">0</h2>
+            <div class="change">Saved customers</div>
+        </div>
+
+    </section>
+
+    <h2 class="section-title">Business Analytics</h2>
+
+    <section class="content">
+
+        <div class="panel">
+            <h3>Monthly Sales Overview</h3>
+
+            <div class="chart" id="salesChart">
+                <div class="bar" style="height:3%"></div>
+                <div class="bar" style="height:3%"></div>
+                <div class="bar" style="height:3%"></div>
+                <div class="bar" style="height:3%"></div>
+                <div class="bar" style="height:3%"></div>
+                <div class="bar" style="height:3%"></div>
+                <div class="bar" style="height:3%"></div>
+            </div>
+
+            <div class="months" id="chartMonths">
+                <span>Jan</span>
+                <span>Feb</span>
+                <span>Mar</span>
+                <span>Apr</span>
+                <span>May</span>
+                <span>Jun</span>
+                <span>Jul</span>
+            </div>
+        </div>
+
+        <div class="panel orders">
+            <h3>Recent Orders</h3>
+            <div id="recentOrders">
+                <p class="empty-message">No orders found yet.</p>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- QUICK ACTIONS -->
+    <section class="quick-actions">
+
+        <h3>Quick Actions</h3>
+
+        <div class="action-links">
+            <a href="products.html">+ Add Product</a>
+            <a href="customers.html">+ Manage Customers</a>
+            <a href="sales.html">+ View Sales</a>
+        </div>
+
+    </section>
+
+    <footer>
+        © 2026 BizPilot AI. All Rights Reserved.
+    </footer>
+
+</main>
+
+<script>
+
+/* SAFE LOCAL STORAGE READER */
+function getSavedData(key) {
+    try {
+        const data = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        console.error("Could not read " + key, error);
+        return [];
+    }
+}
+
+/* FORMAT CURRENCY */
+function formatCurrency(amount) {
+    return "$" + Number(amount || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+
+/* GET SALES AMOUNT */
+function getSaleAmount(sale) {
+
+    const total = Number(sale.total);
+
+    if (Number.isFinite(total) && total > 0) {
+        return total;
+    }
+
+    const amount = Number(sale.amount);
+
+    if (Number.isFinite(amount) && amount > 0) {
+        return amount;
+    }
+
+    const price = Number(sale.price) || 0;
+    const quantity = Number(sale.quantity) || 1;
+
+    return price * quantity;
+}
+
+
+/* GET DATE FROM RECORD */
+function getRecordDate(record) {
+    const value =
+        record.date ||
+        record.saleDate ||
+        record.orderDate ||
+        record.createdAt ||
+        record.created_at;
+
+    if (!value) return null;
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
+
+/* LOAD DASHBOARD SETTINGS AND LOGGED-IN USER */
+function loadDashboardSettings() {
+
+    let user = {};
+    let saved = {};
+
+    try {
+        user = JSON.parse(
+            localStorage.getItem("bizpilotUser") || "{}"
+        );
+
+        saved = JSON.parse(
+            localStorage.getItem("bizpilotSettings") || "{}"
+        );
+
+    } catch (error) {
+        console.error("User settings could not be loaded.", error);
+    }
+
+    const userName = user.name || saved.userName || "User";
+
+    document.getElementById("profileName").textContent =
+        userName;
+
+    document.getElementById("buttonName").textContent =
+        userName;
+
+    document.getElementById("welcomeHeading").textContent =
+        "Welcome back, " + userName + "!";
+
+    if (user.email) {
+        document.getElementById("adminEmail").textContent =
+            user.email;
+    } else if (saved.businessEmail) {
+        document.getElementById("adminEmail").textContent =
+            saved.businessEmail;
+    }
+
+    if (saved.businessName) {
+        document.getElementById("profileBusiness").textContent =
+            "Business: " + saved.businessName;
+    }
+}
+
+
+/* UPDATE STATISTICS */
+function loadDashboardData() {
+
+    const sales = getSavedData("bizpilotSales");
+    const products = getSavedData("bizpilotProducts");
+    const customers = getSavedData("bizpilotCustomers");
+    const orders = getSavedData("bizpilotOrders");
+
+    // Total Revenue
+    const revenue = sales.reduce(function(total, sale) {
+        return total + getSaleAmount(sale);
+    }, 0);
+
+    document.getElementById("totalRevenue").textContent =
+        formatCurrency(revenue);
+
+    // Total Sales
+    document.getElementById("totalSales").textContent =
+        sales.length.toLocaleString();
+
+    // Total Products
+    document.getElementById("totalProducts").textContent =
+        products.length.toLocaleString();
+
+    // Total Customers
+    document.getElementById("totalCustomers").textContent =
+        customers.length.toLocaleString();
+
+    // Recent Orders
+    loadRecentOrders(orders);
+
+    // Monthly Chart
+    loadSalesChart(sales);
+}
+
+
+/* RECENT ORDERS */
+function loadRecentOrders(orders) {
+
+    const container = document.getElementById("recentOrders");
+    container.innerHTML = "";
+
+    if (orders.length === 0) {
+        container.innerHTML =
+            '<p class="empty-message">No orders found yet.</p>';
+        return;
+    }
+
+    const recent = [...orders].reverse().slice(0, 5);
+
+    recent.forEach(function(order, index) {
+
+        const orderNumber =
+            order.orderId ||
+            order.id ||
+            ("#" + (1001 + orders.length - index - 1));
+
+        const status =
+            order.status ||
+            order.paymentStatus ||
+            "Pending";
+
+        const row = document.createElement("p");
+
+        const orderText = document.createElement("span");
+        orderText.textContent = "Order " + orderNumber;
+
+        const statusText = document.createElement("span");
+        statusText.textContent = status;
+        statusText.className = "status";
+
+        row.appendChild(orderText);
+        row.appendChild(statusText);
+
+        container.appendChild(row);
+    });
+}
+
+
+/* MONTHLY SALES CHART */
+function loadSalesChart(sales) {
+
+    const chart = document.getElementById("salesChart");
+    const monthsContainer = document.getElementById("chartMonths");
+
+    chart.innerHTML = "";
+    monthsContainer.innerHTML = "";
+
+    const now = new Date();
+    const monthlyTotals = [];
+
+    // Show the latest seven months
+    for (let i = 6; i >= 0; i--) {
+
+        const date = new Date(
+            now.getFullYear(),
+            now.getMonth() - i,
+            1
+        );
+
+        monthlyTotals.push({
+            label: date.toLocaleString("en-US", { month: "short" }),
+            month: date.getMonth(),
+            year: date.getFullYear(),
+            total: 0
+        });
+    }
+
+    sales.forEach(function(sale) {
+
+        const date = getRecordDate(sale);
+
+        if (!date) return;
+
+        const monthData = monthlyTotals.find(function(item) {
+            return item.month === date.getMonth() &&
+                   item.year === date.getFullYear();
+        });
+
+        if (monthData) {
+            monthData.total += getSaleAmount(sale);
+        }
+    });
+
+    const highest = Math.max(
+        ...monthlyTotals.map(item => item.total),
+        1
+    );
+
+    monthlyTotals.forEach(function(item) {
+
+        const bar = document.createElement("div");
+        bar.className = "bar";
+
+        const height = item.total > 0
+            ? Math.max((item.total / highest) * 100, 5)
+            : 3;
+
+        bar.style.height = height + "%";
+        bar.title = item.label + ": " + formatCurrency(item.total);
+
+        chart.appendChild(bar);
+
+        const month = document.createElement("span");
+        month.textContent = item.label;
+
+        monthsContainer.appendChild(month);
+    });
+}
+
+
+/* PROFILE DROPDOWN */
+function toggleProfile() {
+
+    document.getElementById("profileMenu")
+        .classList.toggle("show");
+}
+
+
+/* CLOSE DROPDOWN WHEN CLICKING OUTSIDE */
+document.addEventListener("click", function(event) {
+
+    const profile = document.querySelector(".profile");
+    const menu = document.getElementById("profileMenu");
+
+    if (!profile.contains(event.target)) {
+        menu.classList.remove("show");
+    }
+});
+
+
+/* LOGOUT */
+function logout() {
+
+    if (confirm("Are you sure you want to logout?")) {
+
+        localStorage.removeItem("bizpilotUser");
+
+        window.location.href = "login.html";
+    }
+}
+
+
+/* LOAD EVERYTHING */
+loadDashboardSettings();
+loadDashboardData();
+
+</script>
+
+</body>
+</html>

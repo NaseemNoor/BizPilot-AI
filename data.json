@@ -1,0 +1,101 @@
+{
+  "products": [
+    {
+      "id": "1795970091884",
+      "name": "bag",
+      "category": "Other",
+      "price": 2400,
+      "quantity": 5
+    },
+    {
+      "id": "1796015052494",
+      "name": "shose",
+      "category": "Other",
+      "price": 23577,
+      "quantity": 5
+    }
+  ],
+  "customers": [
+    {
+      "id": "1795276350876",
+      "name": "faraa",
+      "email": "malikmadni3246@gmail.com"
+    }
+  ],
+  "sales": [
+    {
+      "id": "1795276559448",
+      "name": "shoes",
+      "price": 5000,
+      "quantity": 4
+    },
+    {
+      "id": "1795276770585",
+      "name": "clothes",
+      "price": 3000,
+      "quantity": 8
+    }
+  ],
+  "properties": [
+    {
+      "id": "1795282617363",
+      "name": "Apartment",
+      "type": "Apartment",
+      "address": "agsdsjuj",
+      "price": 7000000,
+      "status": "Available"
+    },
+    {
+      "id": "1795970773318",
+      "name": "Apartment",
+      "type": "Apartment",
+      "address": "agsdsjuj",
+      "price": 754321,
+      "status": "Available"
+    }
+  ],
+  "expenses": [
+    {
+      "id": "1795288003342",
+      "name": "washing mavhine",
+      "category": "electronic",
+      "amount": 23560,
+      "date": "2026-03-21"
+    }
+  ],
+  "users": [
+    {
+      "id": "1795366394679",
+      "name": "shoukat",
+      "username": "shoukat",
+      "email": "malikmadni3246@gmail.com",
+      "passwordHash": "$2b$10$4EqZHzEZ8Xo6dFW5Mnphh.nz9JyQIBfml9XvKe7AzcywVTidYJV8W",
+      "createdAt": "2026-11-22T16:53:14.679Z"
+    },
+    {
+      "id": "1796015551605",
+      "name": "Noor",
+      "username": "Noor",
+      "email": "fdsa@gmail.com",
+      "passwordHash": "$2b$10$kl1PWVvRVShVfpDaRV/LQOqwMJQMwfTf/HmJWc603SaMfShsoPReu",
+      "createdAt": "2026-11-30T05:12:31.605Z"
+    }
+  ],
+  "orders": [
+    {
+      "id": "1795970363218",
+      "customer": "frahan",
+      "product": "fan",
+      "quantity": 6,
+      "price": 70000.1,
+      "status": "Delivered",
+      "date": "2026-11-29"
+    }
+  ],
+  "settings": {
+    "businessName": "kuj",
+    "businessEmail": "ryi@gmail.com",
+    "userName": "Noor",
+    "notifications": "enabled"
+  }
+}

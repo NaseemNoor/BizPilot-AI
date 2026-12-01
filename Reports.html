@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports - BizPilot AI</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #172554;
+    padding: 30px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+.header {
+    background: #101d36;
+    color: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    margin-bottom: 8px;
+}
+
+.header p {
+    color: #cbd5e1;
+}
+
+.reports {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+}
+
+.report {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+.report .icon {
+    font-size: 32px;
+    margin-bottom: 15px;
+}
+
+.report h3 {
+    margin-bottom: 10px;
+    color: #1e40af;
+}
+
+.report p {
+    color: #64748b;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.back, .refresh {
+    display: inline-block;
+    margin-top: 25px;
+    padding: 12px 20px;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.back:hover, .refresh:hover {
+    background: #1d4ed8;
+}
+
+.profit {
+    border-left: 5px solid #16a34a;
+}
+
+.expense {
+    border-left: 5px solid #dc2626;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>📊 Business Reports</h1>
+        <p>View your business performance reports.</p>
+    </div>
+
+    <div class="reports">
+
+        <div class="report">
+            <div class="icon">💰</div>
+            <h3>Sales Report</h3>
+            <p id="salesReport">Loading sales...</p>
+        </div>
+
+        <div class="report">
+            <div class="icon">📦</div>
+            <h3>Products Report</h3>
+            <p id="productsReport">Loading products...</p>
+        </div>
+
+        <div class="report">
+            <div class="icon">👥</div>
+            <h3>Customers Report</h3>
+            <p id="customersReport">Loading customers...</p>
+        </div>
+
+        <div class="report">
+            <div class="icon">🛒</div>
+            <h3>Orders Report</h3>
+            <p id="ordersReport">Loading orders...</p>
+        </div>
+
+        <div class="report expense">
+            <div class="icon">💸</div>
+            <h3>Expenses Report</h3>
+            <p id="expensesReport">Loading expenses...</p>
+        </div>
+
+        <div class="report profit">
+            <div class="icon">📈</div>
+            <h3>Net Profit Report</h3>
+            <p id="profitReport">Calculating profit...</p>
+        </div>
+
+    </div>
+
+    <button class="refresh" onclick="loadReports()">↻ Refresh Reports</button>
+
+    <a href="dashboard.html" class="back">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+<script>
+
+async function loadReports() {
+
+    document.getElementById("salesReport").textContent = "Loading...";
+    document.getElementById("expensesReport").textContent = "Loading...";
+    document.getElementById("profitReport").textContent = "Loading...";
+
+    try {
+
+        const [
+            salesResponse,
+            productsResponse,
+            customersResponse,
+            ordersResponse,
+            expensesResponse
+        ] = await Promise.all([
+            fetch("/api/sales"),
+            fetch("/api/products"),
+            fetch("/api/customers"),
+            fetch("/api/orders"),
+            fetch("/api/expenses")
+        ]);
+
+        const responses = [
+            salesResponse,
+            productsResponse,
+            customersResponse,
+            ordersResponse,
+            expensesResponse
+        ];
+
+        if (responses.some(response => !response.ok)) {
+            throw new Error("Backend data could not be loaded.");
+        }
+
+        const [
+            sales,
+            products,
+            customers,
+            orders,
+            expenses
+        ] = await Promise.all(responses.map(response => response.json()));
+
+        // Calculate Total Sales
+        let totalSales = 0;
+
+        sales.forEach(sale => {
+            totalSales += Number(
+                sale.total ??
+                (Number(sale.price || 0) * Number(sale.quantity || 1))
+            ) || 0;
+        });
+
+        // Calculate Total Expenses
+        let totalExpenses = 0;
+
+        expenses.forEach(expense => {
+            totalExpenses += Number(expense.amount || 0) || 0;
+        });
+
+        // Calculate Net Profit
+        const netProfit = totalSales - totalExpenses;
+
+        // Display Sales
+        document.getElementById("salesReport").textContent =
+            "Total Sales: Rs. " + totalSales.toFixed(2) +
+            " | Total Records: " + sales.length;
+
+        // Display Products
+        document.getElementById("productsReport").textContent =
+            "Total Products: " + products.length;
+
+        // Display Customers
+        document.getElementById("customersReport").textContent =
+            "Total Customers: " + customers.length;
+
+        // Display Orders
+        document.getElementById("ordersReport").textContent =
+            "Total Orders: " + orders.length;
+
+        // Display Expenses
+        document.getElementById("expensesReport").textContent =
+    "Total Expenses: Rs. " + totalExpenses.toFixed(2) +
+    " | Records: " + expenses.length +
+    " | First Amount: " + (expenses[0]?.amount ?? "Missing");
+
+        // Display Profit
+        document.getElementById("profitReport").textContent =
+            (netProfit >= 0 ? "Net Profit: Rs. " : "Net Loss: Rs. ") +
+            Math.abs(netProfit).toFixed(2);
+
+    } catch (error) {
+
+        document.getElementById("salesReport").textContent =
+            "Unable to load reports. Check backend connection.";
+
+        document.getElementById("expensesReport").textContent =
+            "Unable to load expenses.";
+
+        document.getElementById("profitReport").textContent =
+            "Unable to calculate profit.";
+
+        console.error("Reports Error:", error);
+    }
+}
+
+loadReports();
+
+</script>
+
+</body>
+</html>
